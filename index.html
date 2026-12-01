@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Salon des Refusés 2026</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 30px;
+    background: #f8f8f8;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.gallery img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+
+/* Lightbox */
+
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+}
+
+.lightbox.active {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+}
+
+
+/* Buttons */
+
+.close,
+.prev,
+.next {
+    position: absolute;
+    color: white;
+    font-size: 40px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.close {
+    top: 20px;
+    right: 30px;
+}
+
+.prev {
+    left: 30px;
+}
+
+.next {
+    right: 30px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<h1>Salon des Refusés 2026</h1>
+
+<div class="gallery" id="gallery"></div>
+
+
+<div class="lightbox" id="lightbox">
+
+    <a class="close" onclick="closeImage()">×</a>
+
+    <a class="prev" onclick="changeImage(-1)">‹</a>
+
+    <img id="lightboxImage">
+
+    <a class="next" onclick="changeImage(1)">›</a>
+
+</div>
+
+
+
+<script>
+
+const totalImages = 148;
+
+// Images removed from the gallery
+const excludedImages = [6, 81];
+
+let currentImage = 1;
+
+const gallery = document.getElementById("gallery");
+
+
+// Create gallery images
+
+for (let i = 1; i <= totalImages; i++) {
+
+    if (excludedImages.includes(i)) {
+        continue;
+    }
+
+    let number = String(i).padStart(3, "0");
+
+    let filename = `HOLDING_REDLICH_EVENT_${number}.jpg`;
+
+    let img = document.createElement("img");
+
+    img.src = filename;
+
+    img.loading = "lazy";
+
+    img.alt = "Salon des Refusés 2026";
+
+    img.onclick = function() {
+        openImage(i);
+    };
+
+    gallery.appendChild(img);
+
+}
+
+
+
+/* Resize iframe automatically */
+
+function sendHeight() {
+
+    window.parent.postMessage({
+        type: "resize",
+        height: document.body.scrollHeight
+    }, "*");
+
+}
+
+
+window.addEventListener("load", function() {
+
+    setTimeout(sendHeight, 1000);
+
+});
+
+
+window.addEventListener("resize", sendHeight);
+
+
+
+document.querySelectorAll(".gallery img").forEach(function(image){
+
+    image.addEventListener("load", sendHeight);
+
+});
+
+
+
+
+
+function openImage(number) {
+
+    currentImage = number;
+
+    document.getElementById("lightbox").classList.add("active");
+
+    updateImage();
+
+}
+
+
+
+function updateImage() {
+
+    let number = String(currentImage).padStart(3, "0");
+
+    document.getElementById("lightboxImage").src =
+    `HOLDING_REDLICH_EVENT_${number}.jpg`;
+
+}
+
+
+
+function closeImage() {
+
+    document.getElementById("lightbox").classList.remove("active");
+
+}
+
+
+
+function changeImage(direction) {
+
+    do {
+
+        currentImage += direction;
+
+
+        if (currentImage < 1) {
+            currentImage = totalImages;
+        }
+
+
+        if (currentImage > totalImages) {
+            currentImage = 1;
+        }
+
+
+    } while (excludedImages.includes(currentImage));
+
+
+    updateImage();
+
+}
+
+</script>
+
+
+</body>
+</html>
+
+
+</body>
+</html>
