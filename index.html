@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,6 +85,39 @@ h1 {
     right: 30px;
 }
 
+
+/* Mobile adjustments */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .gallery {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .gallery img {
+        height: 180px;
+    }
+
+    .close {
+        top: 15px;
+        right: 20px;
+    }
+
+    .prev {
+        left: 12px;
+    }
+
+    .next {
+        right: 12px;
+    }
+
+}
+
 </style>
 
 </head>
@@ -98,13 +132,13 @@ h1 {
 
 <div class="lightbox" id="lightbox">
 
-    <a class="close" onclick="closeImage()">×</a>
+    <a class="close" onclick="closeImage()" aria-label="Close image">×</a>
 
-    <a class="prev" onclick="changeImage(-1)">‹</a>
+    <a class="prev" onclick="changeImage(-1)" aria-label="Previous image">‹</a>
 
-    <img id="lightboxImage">
+    <img id="lightboxImage" alt="Welcome to Spring event photograph">
 
-    <a class="next" onclick="changeImage(1)">›</a>
+    <a class="next" onclick="changeImage(1)" aria-label="Next image">›</a>
 
 </div>
 
@@ -112,53 +146,112 @@ h1 {
 
 <script>
 
-const totalImages = 148;
+// Gallery settings
 
-// Images removed from the gallery
-const excludedImages = [6, 81];
+const totalImages = 200;
 
-let currentImage = 1;
+const imagePrefix = "HR_ClientEvent_";
+
+const imageExtension = ".jpg";
+
+let availableImages = [];
+
+let currentImage = 0;
 
 const gallery = document.getElementById("gallery");
 
+const lightbox = document.getElementById("lightbox");
 
-// Create gallery images
+const lightboxImage = document.getElementById("lightboxImage");
 
-for (let i = 1; i <= totalImages; i++) {
 
-    if (excludedImages.includes(i)) {
-        continue;
+// Create and check gallery images
+
+async function createGallery() {
+
+    const imageChecks = [];
+
+    for (let i = 1; i <= totalImages; i++) {
+
+        let number = String(i).padStart(3, "0");
+
+        let filename = `${imagePrefix}${number}${imageExtension}`;
+
+        let check = new Promise(resolve => {
+
+            let testImage = new Image();
+
+            testImage.onload = function() {
+
+                resolve({
+                    number: i,
+                    filename: filename
+                });
+
+            };
+
+            testImage.onerror = function() {
+
+                resolve(null);
+
+            };
+
+            testImage.src = filename;
+
+        });
+
+        imageChecks.push(check);
+
     }
 
-    let number = String(i).padStart(3, "0");
 
-    let filename = `HOLDING_REDLICH_EVENT_${number}.jpg`;
+    // Keep only images that successfully load
 
-    let img = document.createElement("img");
+    const results = await Promise.all(imageChecks);
 
-    img.src = filename;
+    availableImages = results.filter(image => image !== null);
 
-    img.loading = "lazy";
 
-    img.alt = "Salon des Refusés 2026";
+    // Display available gallery images
 
-    img.onclick = function() {
-        openImage(i);
-    };
+    availableImages.forEach(function(image, index) {
 
-    gallery.appendChild(img);
+        let img = document.createElement("img");
+
+        img.src = image.filename;
+
+        img.loading = "lazy";
+
+        img.alt = "Welcome to Spring Event 2026, Melbourne";
+
+        img.onclick = function() {
+
+            openImage(index);
+
+        };
+
+        gallery.appendChild(img);
+
+        img.addEventListener("load", sendHeight);
+
+    });
+
+
+    sendHeight();
 
 }
 
 
-
-/* Resize iframe automatically */
+// Resize iframe automatically
 
 function sendHeight() {
 
     window.parent.postMessage({
+
         type: "resize",
+
         height: document.body.scrollHeight
+
     }, "*");
 
 }
@@ -175,70 +268,100 @@ window.addEventListener("resize", sendHeight);
 
 
 
-document.querySelectorAll(".gallery img").forEach(function(image){
+// Open lightbox
 
-    image.addEventListener("load", sendHeight);
+function openImage(index) {
+
+    currentImage = index;
+
+    lightbox.classList.add("active");
+
+    updateImage();
+
+}
+
+
+
+// Update lightbox image
+
+function updateImage() {
+
+    if (availableImages.length === 0) return;
+
+    lightboxImage.src = availableImages[currentImage].filename;
+
+}
+
+
+
+// Close lightbox
+
+function closeImage() {
+
+    lightbox.classList.remove("active");
+
+}
+
+
+
+// Navigate between available images
+
+function changeImage(direction) {
+
+    if (availableImages.length === 0) return;
+
+    currentImage += direction;
+
+    if (currentImage < 0) {
+
+        currentImage = availableImages.length - 1;
+
+    }
+
+    if (currentImage >= availableImages.length) {
+
+        currentImage = 0;
+
+    }
+
+    updateImage();
+
+}
+
+
+
+// Keyboard navigation
+
+document.addEventListener("keydown", function(event) {
+
+    if (!lightbox.classList.contains("active")) return;
+
+    if (event.key === "Escape") {
+
+        closeImage();
+
+    }
+
+    if (event.key === "ArrowRight") {
+
+        changeImage(1);
+
+    }
+
+    if (event.key === "ArrowLeft") {
+
+        changeImage(-1);
+
+    }
 
 });
 
 
 
+// Start gallery
 
+createGallery();
 
-function openImage(number) {
-
-    currentImage = number;
-
-    document.getElementById("lightbox").classList.add("active");
-
-    updateImage();
-
-}
-
-
-
-function updateImage() {
-
-    let number = String(currentImage).padStart(3, "0");
-
-    document.getElementById("lightboxImage").src =
-    `HOLDING_REDLICH_EVENT_${number}.jpg`;
-
-}
-
-
-
-function closeImage() {
-
-    document.getElementById("lightbox").classList.remove("active");
-
-}
-
-
-
-function changeImage(direction) {
-
-    do {
-
-        currentImage += direction;
-
-
-        if (currentImage < 1) {
-            currentImage = totalImages;
-        }
-
-
-        if (currentImage > totalImages) {
-            currentImage = 1;
-        }
-
-
-    } while (excludedImages.includes(currentImage));
-
-
-    updateImage();
-
-}
 
 </script>
 
@@ -246,6 +369,3 @@ function changeImage(direction) {
 </body>
 </html>
 
-
-</body>
-</html>
